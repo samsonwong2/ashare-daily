@@ -6,6 +6,70 @@ Daily A-share commands: Qlib `cn_data` refresh, pool merge, cluster map, cluster
 
 Qlib `cn_data` is required and is not downloaded by `pip`. Refresh it with `ashare-daily cn-data`. If `pip install` cannot find a package named `qlib`, install Qlib the way this machine already has it, then install this checkout.
 
+## What one listing page looks like
+
+`ashare-daily listing` writes one HTML file per name under `$PLOTLY_ROOT/{YYYYMMDD}_from_listing_stock/`. The pictures below are crops of the 2026-11-19 page for Midea Group:
+
+`regime_transition_SZ000333_美的集团_20130918_20261119_adaptive.html`
+
+The filename is the code, the name, the listing date `20130918`, and the last bar `20261119`. The file is about 31MB. Plotly 3.1.1 is loaded from `cdn.plot.ly`; the page is blank when that host cannot be reached. Eleven rows share one date axis, and figure 12 sits under them. The bar at the top sets `start-date` and `end-date`. Each row's Y axis rescales to that window, and the triangles stay pinned to the visible range. `全区间` restores the span from the listing date.
+
+### Header on the last bar, 2026-11-19
+
+- Trend state is 趋势上涨: the close is 6.7% above MA20 and has stayed above it since 2026-10-14. MA20 is 12.4759. The header says to treat that state as an observation: the 20-day-forward breakdown stats sit near neutral, and the line says not to use it as a buy or sell signal.
+- The rule trained for this name is buy-and-hold. Train cutoff 2026-04-01: hold_up +712.5%, buy-and-hold +919.5%, cash 0.
+- The figure 12 heading says the current six-state is ⑤趋势上行.
+- Path slope `g` printed on the last bar of the legend: 2-year 16.0%, 1-year 21.7%, 6-month 37.4%, 3-month 25.9%, 1-month 218.3%. The realized CAGRs next to them (18.0%, 30.4%, 52.1%, 76.6%, 289.6%) are endpoint numbers. The subplot titles say those numbers and the path are different things.
+
+The header also prints 427 switches, 83 early confirmations, 81 final confirmations, 608 volatility-cluster days, 336 extreme-cluster days, 1184 normal days, and 960 calm days.
+
+### Down the page
+
+| Row | What is drawn |
+| --- | --- |
+| 价格 | Daily candles, MA5 / MA10 / MA20, regime shading, switch triangles, trade letters |
+| 成交量 | Volume |
+| 年化波动率 | Left axis: `rv5` and `rv20`. Right axis: `vol5` percentile over 120 sessions, with lines at 30%, 70%, and 90% |
+| 公平年化收益 | Left axis: this name's fair annualized return and the CSI 300 fair line at 4.3%. Right axis: 20-session gap, realized minus fair |
+| 公平年化收益 (rv5) | Same pair, with the gap measured over 5 sessions |
+| 净值（起点 = 1） | Red line: the rule selected for this name (buy-and-hold). Blue dotted line: `hold_up`. Vertical line: train cutoff |
+| 图7–图11 | Candles against a rolling log fair path. Windows are 2 years, 1 year, 6 months, 3 months, and 1 month. Figures 7–10 draw a causal P95 band and an EWMA residual band. Figure 11 draws only the causal P95 |
+| 图12 | Clean candles with the six-state background. This page's current state is ⑤趋势上行 |
+
+Production orders on this page are "buy on entering an up state, sell on leaving it". A green triangle is an up switch, a red triangle is a down switch. On the candles, B and S are buy and sell marks; in an up state those names are 上涨买 and 上涨卖. X is an early leave from the up state. Hollow diamonds are the T+3 and T+10 confirmations, drawn on the confirmation day. The header says those diamonds use future returns and are not orders. ED and RU are diagnostic marks.
+
+Six-state fills, matching the figure 12 legend: ①过热 red, ②急跌刀锋 dark green, ③趋势下行 light green, ④底部修复 light blue, ⑤趋势上行 light red, ⑥震荡 gray. How to read figures 7–11 is in [docs/图7-11公平路径上下轨辅助买卖.md](docs/图7-11公平路径上下轨辅助买卖.md). The state definitions are in [docs/六状态趋势划分.md](docs/六状态趋势划分.md).
+
+### Full span, 2013-09-18 through 2026-11-19
+
+![Price, volume, and volatility for Midea Group from listing through 2026-11-19](docs/images/listing-sz000333/price-full.png)
+
+Green shading is an up state, red shading is a down state, gray shading is a range state. Thirteen years on one row compress each daily candle into a ribbon, and the volume row compresses with them.
+
+![Fair annualized return and net value](docs/images/listing-sz000333/fair-nav.png)
+
+The two upper panels put fair annualized return on the left axis. The gray dashed line is the CSI 300 fair rate, 4.3%. The right axis is realized minus fair, over 20 sessions and then over 5. Net value starts at 1. The red line is the selected buy-and-hold path, the blue dotted line is `hold_up`, and the vertical line is the train cutoff on 2026-04-01.
+
+![Figures 7 through 11, full span](docs/images/listing-sz000333/paths-full.png)
+
+The five paths are the same construction on five windows. On figure 7 the path is a red dashed line, the causal P95 rails are green above and orange below, and the EWMA rails are cyan above and pink below. Figures 8–11 use other colors as the window shortens. Figure 11 has the causal P95 rails and no EWMA rails. A shorter window draws the rails closer to the candles.
+
+![Figure 12, six-state background, current state ⑤趋势上行](docs/images/listing-sz000333/fig12.png)
+
+Figure 12 is a clean candle chart plus the six-state bands. The heading's current state is ⑤趋势上行, the light red bands.
+
+### Window 2026-06-01 through 2026-11-19
+
+![Price, volume, and volatility, 2026-06-01 through 2026-11-19](docs/images/listing-sz000333/price-2026h2.png)
+
+The Y axis is rescaled to this half year, about 10 to 14. Most of the span is a green up state, with gray range bands in between. Green triangles along the top are up switches. Red triangles along the bottom are down switches. B, S, and X sit on the candles. The orange, blue, and purple lines are MA5, MA10, and MA20. Volume mostly sits between 1M and 4M, with a taller bar in early July and another in early October. Annualized volatility on the left runs from about 10% to 35%. The right axis is the `vol5` percentile, with lines at 30%, 70%, and 90%.
+
+![Figure 7 and figure 10, same half-year window](docs/images/listing-sz000333/paths-2026h2.png)
+
+Figure 7's 2-year causal P95 is ±33.7% wide, so those green and orange rails fall outside this window's Y axis. What remains is the red dashed 2-year path and the cyan and pink EWMA rails, about ±10.8% on the last bar. Figure 10's 3-month causal P95 is ±10.7%. The dark green upper rail and the dark red lower rail both stay on the panel, and the November closes rise to the upper rail. The green dashed line is the 3-month path. Cyan and pink are still the EWMA rails, about ±8.2% on the last bar.
+
+The interactive HTML stored in the repo is the BYD sample. See [Example page](#example-page). This Midea file stays in the local directory `PLOTLY_ROOT/20261119_from_listing_stock/`.
+
 ## Install
 
 ```bash
@@ -109,7 +173,7 @@ Writes the figure-9 checklist into `$PLOTLY_ROOT/20260930_from_listing_stock`: `
 
 ## Example page
 
-[examples/查看HTML.md](examples/查看HTML.md) explains how to open the BYD from-listing sample, `examples/regime_transition_SZ002594_比亚迪_20110630_20260924_adaptive.html`.
+The crops in [What one listing page looks like](#what-one-listing-page-looks-like) are the 2026-11-19 Midea page. The interactive HTML in this repo is the BYD sample. [examples/查看HTML.md](examples/查看HTML.md) explains how to open `examples/regime_transition_SZ002594_比亚迪_20110630_20260924_adaptive.html`.
 
 ## Tests
 
